@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wolf's Auto Detailing — Hero</title>
+<meta name="description" content="Premium mobile car detailing in Phoenix, AZ. Ceramic coating, paint correction, and full interior and exterior detailing — brought to your driveway.">
+<meta property="og:title" content="Wolf's Auto Detailing — Phoenix, AZ">
+<meta property="og:description" content="Premium mobile car detailing in Phoenix, AZ. Ceramic coating, paint correction, and full interior and exterior detailing — brought to your driveway.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.wolfsautodetailing.com/">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700;6..96,900&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --void:#05060a;
+  --void-2:#0a0d13;
+  --steel-1:#131c2c;
+  --steel-2:#1c3153;
+  --amber:#e8973d;
+  --amber-bright:#ffc477;
+  --amber-dim:#5a4324;
+  --chrome:#e9edf3;
+  --ink:#f3f1ec;
+  --ink-dim:#9aa2b0;
+  --ease:cubic-bezier(.16,.8,.24,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+.wad-hero{
+  position:relative;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  min-height:560px;
+  overflow:hidden;
+  background:radial-gradient(120% 100% at 50% 15%, var(--steel-1) 0%, var(--void) 55%, var(--void) 100%);
+  font-family:'Inter',sans-serif;
+  isolation:isolate;
+}
+
+.wad-hero *{ -webkit-font-smoothing:antialiased; }
+
+/* ---------- particle canvas ---------- */
+.wad-particles{
+  position:absolute; inset:0; width:100%; height:100%;
+  z-index:3; pointer-events:none;
+  mix-blend-mode:screen;
+}
+
+/* ---------- ambient wolf-eye glow (phase: dark) ---------- */
+.wad-eyes{
+  position:absolute; top:47%; left:50%; transform:translate(-50%,-50%);
+  display:flex; gap:34px; z-index:2; opacity:0;
+  animation:wadEyesPulse 2.6s ease-in-out infinite;
+  transition:opacity 1s var(--ease);
+}
+.wad-hero.door-open .wad-eyes{ opacity:0; transition-delay:0s; }
+.wad-eye{
+  width:7px; height:7px; border-radius:50%;
+  background:var(--amber-bright);
+  box-shadow:0 0 8px 2px var(--amber-bright), 0 0 22px 8px rgba(232,151,61,.35);
+}
+@keyframes wadEyesPulse{
+  0%,100%{ opacity:.55; }
+  50%{ opacity:1; }
+}
+.wad-hero:not(.door-open) .wad-eyes{ opacity:1; }
+
+/* ---------- garage door shutter ---------- */
+.wad-door{
+  position:absolute; inset:0; z-index:6;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #0c0f15 0px, #0c0f15 26px,
+      #080a0e 26px, #080a0e 30px
+    );
+  transform:translateY(0);
+  transition:transform 1.35s var(--ease);
+  box-shadow: inset 0 -40px 60px -20px rgba(0,0,0,.6);
+}
+.wad-hero.door-open .wad-door{
+  transform:translateY(-100%);
+}
+
+/* ---------- scene: car + figure ---------- */
+.wad-scene{
+  position:absolute; inset:0; z-index:4;
+  display:flex; align-items:center; justify-content:center;
+  perspective:1400px;
+}
+.wad-stage{
+  position:relative;
+  width:min(78vw, 780px);
+  transform-style:preserve-3d;
+  transform:rotateY(0deg);
+  transition:transform 3s var(--ease);
+  bottom:2vh;
+}
+.wad-hero.door-open .wad-stage{ transform:rotateY(-4deg); }
+.wad-hero.reveal-phase .wad-stage{ transform:rotateY(2deg); }
+
+.wad-glowpool{
+  position:absolute; left:50%; bottom:-4%; transform:translateX(-50%);
+  width:86%; height:34px; border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(232,151,61,.22) 0%, rgba(232,151,61,0) 72%);
+  opacity:.4; z-index:1;
+  transition:opacity 1.4s var(--ease), background 1.4s var(--ease);
+}
+.wad-hero.reveal-phase .wad-glowpool{
+  opacity:.9;
+  background:radial-gradient(ellipse at center, rgba(233,237,243,.28) 0%, rgba(233,237,243,0) 72%);
+}
+
+/* ---------- car svg ---------- */
+.wad-car{ position:relative; width:100%; z-index:2; }
+.wad-car svg{ width:100%; height:auto; display:block; overflow:visible; }
+.wad-car-body{
+  fill:url(#wadBodyDark);
+  transition:fill 1.6s var(--ease);
+}
+.wad-hero.reveal-phase .wad-car-body{ fill:url(#wadBodyGloss); }
+
+.wad-gloss-sweep{
+  position:absolute; top:8%; left:-30%; width:26%; height:60%;
+  background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform:skewX(-18deg);
+  opacity:0;
+  z-index:3; pointer-events:none;
+}
+.wad-hero.reveal-phase .wad-gloss-sweep{
+  animation:wadSweep 2.2s var(--ease) .3s 1;
+}
+@keyframes wadSweep{
+  0%{ left:-30%; opacity:0; }
+  8%{ opacity:.9; }
+  55%{ opacity:.7; }
+  100%{ left:120%; opacity:0; }
+}
+
+/* foam overlay masks the car */
+.wad-foam{
+  position:absolute; inset:-6% -4%; z-index:5;
+  border-radius:38% / 55%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,.98), rgba(235,240,245,.9) 45%, rgba(235,240,245,.0) 72%),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.9), rgba(235,240,245,.0) 60%);
+  opacity:0;
+  transform:scale(.8);
+  clip-path:inset(0 100% 0 0);
+  transition:opacity .5s var(--ease);
+}
+.wad-hero.foam-phase .wad-foam{
+  opacity:1; transform:scale(1);
+  animation:wadFoamIn 1s var(--ease) forwards;
+}
+.wad-hero.wash-phase .wad-foam{
+  animation:wadFoamWipe 1.3s var(--ease) forwards;
+}
+@keyframes wadFoamIn{
+  0%{ clip-path:inset(0 100% 0 0); }
+  100%{ clip-path:inset(0 0 0 0); }
+}
+@keyframes wadFoamWipe{
+  0%{ clip-path:inset(0 0 0 0); opacity:1; }
+  100%{ clip-path:inset(0 0 0 100%); opacity:0; }
+}
+
+/* ---------- figure silhouette ---------- */
+.wad-figure{
+  position:absolute; left:8%; bottom:2%; z-index:3;
+  width:9%; min-width:34px; max-width:64px;
+  opacity:0; transform:translateX(-140px);
+  transition:opacity 1s var(--ease), transform 1.3s var(--ease);
+}
+.wad-hero.figure-in .wad-figure{ opacity:.92; transform:translateX(0); }
+.wad-figure-body{
+  width:100%; aspect-ratio:1/2.6; position:relative;
+  animation:wadWalkBob 0.9s ease-in-out infinite;
+}
+.wad-hero:not(.figure-in) .wad-figure-body{ animation:none; }
+@keyframes wadWalkBob{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-3%); }
+}
+.wad-figure-head{
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:38%; aspect-ratio:1/1; border-radius:50%;
+  background:linear-gradient(160deg, #2a3040, #0b0d12);
+  box-shadow:-4px 0 10px rgba(232,151,61,.18);
+}
+.wad-figure-torso{
+  position:absolute; top:26%; left:50%; transform:translateX(-50%);
+  width:76%; height:52%; border-radius:38% 38% 20% 20%;
+  background:linear-gradient(160deg, #232a38, #090b0f);
+  box-shadow:-5px 0 14px rgba(232,151,61,.14);
+}
+.wad-figure-legs{
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:60%; height:26%;
+  background:linear-gradient(160deg, #1a1f29, #07080b);
+  clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);
+}
+
+/* ---------- brandmark (appears only with content) ---------- */
+.wad-brandmark{
+  position:absolute; top:6.5%; left:6%; z-index:7;
+  font-family:'Bodoni Moda',serif; font-weight:700;
+  color:var(--ink); letter-spacing:.04em;
+  font-size:clamp(13px,1.6vw,16px);
+  opacity:0; transform:translateY(-10px);
+  transition:opacity 1s var(--ease), transform 1s var(--ease);
+}
+.wad-hero.content-phase .wad-brandmark{ opacity:.88; transform:translateY(0); }
+.wad-brandmark span{
+  display:block; font-family:'Inter',sans-serif; font-weight:500;
+  font-size:.5em; letter-spacing:.24em; color:var(--ink-dim);
+  margin-top:3px; text-transform:uppercase;
+}
+
+/* ---------- content ---------- */
+.wad-content{
+  position:absolute; left:0; right:0; bottom:7%; z-index:7;
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center; padding:0 24px;
+}
+.wad-eyebrow{
+  font-size:clamp(10px,1.1vw,12px); letter-spacing:.32em; text-transform:uppercase;
+  color:var(--amber-bright); font-weight:600; margin-bottom:18px;
+  opacity:0; transform:translateY(10px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+}
+.wad-hero.content-phase .wad-eyebrow{ opacity:1; transform:translateY(0); transition-delay:.05s; }
+
+.wad-headline{
+  font-family:'Bodoni Moda',serif; font-weight:700;
+  color:var(--ink); line-height:1.08;
+  font-size:clamp(28px, 5vw, 58px);
+  margin-bottom:20px;
+}
+.wad-headline .wad-line{ display:block; overflow:hidden; padding-bottom:.12em; }
+.wad-headline .wad-word{
+  display:inline-block; opacity:0; transform:translateY(100%);
+  transition:opacity .7s var(--ease), transform .7s var(--ease);
+  transition-delay:calc(var(--i) * 90ms);
+}
+.wad-hero.content-phase .wad-headline .wad-word{ opacity:1; transform:translateY(0); }
+.wad-headline .wad-line:nth-child(2) .wad-word{ transition-delay:calc(500ms + var(--i) * 90ms); }
+
+.wad-sub{
+  font-size:clamp(12px,1.3vw,15px); color:var(--ink-dim); font-weight:500;
+  letter-spacing:.02em; margin-bottom:34px;
+  display:flex; flex-wrap:wrap; gap:0 14px; justify-content:center; max-width:640px;
+  opacity:0; transform:translateY(10px);
+  transition:opacity .8s var(--ease) 1.05s, transform .8s var(--ease) 1.05s;
+}
+.wad-hero.content-phase .wad-sub{ opacity:1; transform:translateY(0); }
+.wad-sub span:not(:last-child)::after{ content:'·'; margin-left:14px; color:var(--amber-dim); }
+
+.wad-ctas{
+  display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+  opacity:0; transform:translateY(14px);
+  transition:opacity .8s var(--ease) 1.3s, transform .8s var(--ease) 1.3s;
+}
+.wad-hero.content-phase .wad-ctas{ opacity:1; transform:translateY(0); }
+
+.wad-btn{
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  font-family:'Inter',sans-serif; font-weight:600; font-size:14px;
+  padding:15px 30px; border-radius:999px; cursor:pointer; border:none;
+  will-change:transform; transition:transform .35s var(--ease), box-shadow .35s var(--ease);
+  letter-spacing:.01em;
+}
+.wad-btn-primary{
+  background:linear-gradient(135deg, var(--amber-bright), var(--amber));
+  color:#241203;
+  box-shadow:0 8px 24px -6px rgba(232,151,61,.55), 0 0 0 1px rgba(255,196,119,.3) inset;
+  animation:wadGlowPulse 3.2s ease-in-out infinite;
+}
+@keyframes wadGlowPulse{
+  0%,100%{ box-shadow:0 8px 24px -6px rgba(232,151,61,.55), 0 0 0 1px rgba(255,196,119,.3) inset; }
+  50%{ box-shadow:0 10px 34px -4px rgba(232,151,61,.8), 0 0 0 1px rgba(255,196,119,.45) inset; }
+}
+.wad-btn-glass{
+  background:rgba(255,255,255,.06);
+  color:var(--ink);
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(14px) saturate(160%);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+}
+.wad-btn-glass:hover{ background:rgba(255,255,255,.11); }
+
+.wad-btn:focus-visible{ outline:2px solid var(--amber-bright); outline-offset:3px; }
+
+/* ---------- scroll cue ---------- */
+.wad-scroll{
+  position:absolute; bottom:3%; left:50%; transform:translateX(-50%);
+  z-index:7; display:flex; flex-direction:column; align-items:center; gap:8px;
+  opacity:0; transition:opacity 1s var(--ease) 2s;
+}
+.wad-hero.content-phase .wad-scroll{ opacity:.55; }
+.wad-scroll-line{ width:1px; height:30px; background:linear-gradient(var(--ink-dim), transparent); position:relative; overflow:hidden; }
+.wad-scroll-line::after{
+  content:''; position:absolute; top:-30px; left:0; width:100%; height:30px;
+  background:linear-gradient(var(--amber-bright), transparent);
+  animation:wadScrollDrip 2.2s ease-in-out infinite;
+}
+@keyframes wadScrollDrip{ 0%{ top:-30px; } 100%{ top:30px; } }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  .wad-hero *{ animation:none !important; transition:none !important; }
+  .wad-eyes, .wad-foam, .wad-gloss-sweep{ display:none; }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width:760px){
+  .wad-stage{ width:min(92vw, 520px); bottom:6vh; }
+  .wad-figure{ left:4%; width:11%; }
+  .wad-brandmark{ left:5%; top:5%; }
+  .wad-content{ bottom:6%; padding:0 18px; }
+  .wad-headline{ font-size:clamp(24px, 8vw, 36px); margin-bottom:14px; }
+  .wad-sub{ margin-bottom:24px; gap:4px 10px; }
+  .wad-btn{ padding:14px 22px; font-size:13px; }
+  .wad-ctas{ width:100%; }
+  .wad-btn{ flex:1 1 auto; min-width:150px; }
+  .wad-scroll{ display:none; }
+}
+
+@media (max-width:400px){
+  .wad-figure{ display:none; }
+}
+</style>
+</head>
+<body style="background:#000;">
+
+<section class="wad-hero" id="wadHero" aria-label="Wolf's Auto Detailing — premium mobile car detailing in Phoenix, Arizona">
+
+  <canvas class="wad-particles" id="wadParticles" aria-hidden="true"></canvas>
+
+  <div class="wad-eyes" aria-hidden="true">
+    <div class="wad-eye"></div>
+    <div class="wad-eye"></div>
+  </div>
+
+  <div class="wad-scene">
+    <div class="wad-stage">
+      <div class="wad-glowpool" aria-hidden="true"></div>
+
+      <div class="wad-figure" aria-hidden="true">
+        <div class="wad-figure-body">
+          <div class="wad-figure-head"></div>
+          <div class="wad-figure-torso"></div>
+          <div class="wad-figure-legs"></div>
+        </div>
+      </div>
+
+      <div class="wad-car" aria-hidden="true">
+        <svg viewBox="0 0 600 220" preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <linearGradient id="wadBodyDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#232a36"/>
+              <stop offset="55%" stop-color="#12151c"/>
+              <stop offset="100%" stop-color="#090a0d"/>
+            </linearGradient>
+            <linearGradient id="wadBodyGloss" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b4454"/>
+              <stop offset="35%" stop-color="#12151c"/>
+              <stop offset="55%" stop-color="#e9edf3" stop-opacity="0.55"/>
+              <stop offset="65%" stop-color="#12151c"/>
+              <stop offset="100%" stop-color="#05060a"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="300" cy="185" rx="270" ry="16" fill="#000" opacity="0.55"/>
+          <path class="wad-car-body" d="
+            M18,150
+            C 18,150 35,112 78,102
+            C 112,94 128,72 168,55
+            C 216,35 268,24 330,26
+            C 392,28 438,44 476,64
+            C 500,76 512,90 534,98
+            C 560,105 582,112 588,128
+            C 591,138 583,148 568,149
+            L 30,149
+            C 22,149 18,150 18,150 Z"/>
+          <circle cx="140" cy="150" r="27" fill="#05060a"/>
+          <circle cx="140" cy="150" r="14" fill="none" stroke="#3a4250" stroke-width="3"/>
+          <circle cx="478" cy="150" r="27" fill="#05060a"/>
+          <circle cx="478" cy="150" r="14" fill="none" stroke="#3a4250" stroke-width="3"/>
+          <path d="M170,58 C214,40 264,30 322,32 C378,34 420,48 452,64" fill="none" stroke="#4a5568" stroke-width="1.5" opacity="0.5"/>
+        </svg>
+        <div class="wad-foam" aria-hidden="true"></div>
+        <div class="wad-gloss-sweep" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wad-door" aria-hidden="true"></div>
+
+  <div class="wad-brandmark">WOLF'S<span>Auto Detailing</span></div>
+
+  <div class="wad-content">
+    <p class="wad-eyebrow">Mobile Detailing · Phoenix, AZ</p>
+    <h1 class="wad-headline">
+      <span class="wad-line"><span class="wad-word" style="--i:0">We</span> <span class="wad-word" style="--i:1">Don't</span> <span class="wad-word" style="--i:2">Just</span> <span class="wad-word" style="--i:3">Clean</span> <span class="wad-word" style="--i:4">Cars.</span></span>
+      <span class="wad-line"><span class="wad-word" style="--i:0">We</span> <span class="wad-word" style="--i:1">Restore</span> <span class="wad-word" style="--i:2">Perfection.</span></span>
+    </h1>
+    <p class="wad-sub">
+      <span>Premium Auto Detailing</span><span>Ceramic Coating</span><span>Paint Correction</span><span>Paint Protection</span><span>Mobile Detailing</span>
+    </p>
+    <div class="wad-ctas">
+      <button class="wad-btn wad-btn-primary" id="wadBtnPrimary">Book Your Detail</button>
+      <button class="wad-btn wad-btn-glass" id="wadBtnSecondary">View Our Work</button>
+    </div>
+  </div>
+
+  <div class="wad-scroll" aria-hidden="true"><div class="wad-scroll-line"></div></div>
+
+</section>
+
+<script>
+(function(){
+  var hero = document.getElementById('wadHero');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function phase(cls, at){ setTimeout(function(){ hero.classList.add(cls); }, at); }
+
+  if (reduced) {
+    hero.classList.add('door-open','figure-in','foam-phase','wash-phase','reveal-phase','content-phase');
+  } else {
+    phase('door-open', 1000);
+    phase('figure-in', 1000);
+    phase('foam-phase', 2000);
+    phase('wash-phase', 3000);
+    phase('reveal-phase', 4000);
+    phase('content-phase', 4800);
+  }
+
+  var canvas = document.getElementById('wadParticles');
+  var ctx = canvas.getContext('2d');
+  var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var particles = [];
+  var COUNT = window.innerWidth < 760 ? 34 : 64;
+
+  function resize(){
+    W = hero.clientWidth; H = hero.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function makeDust(){
+    return {
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.4+0.4,
+      vx: (Math.random()-0.5)*0.12,
+      vy: -Math.random()*0.16-0.02,
+      a: Math.random()*0.35+0.08,
+      type:'dust'
+    };
+  }
+  for (var i=0;i<COUNT;i++){ particles.push(makeDust()); }
+
+  function spawnFoam(){
+    var cx = W*0.5, cy = H*0.62;
+    return {
+      x: cx + (Math.random()-0.5)*W*0.32,
+      y: cy + (Math.random()-0.5)*H*0.14,
+      r: Math.random()*2.2+0.8,
+      vx: (Math.random()-0.5)*0.6,
+      vy: -Math.random()*0.7-0.15,
+      a: Math.random()*0.7+0.3,
+      type:'foam', life:0, maxLife: 60+Math.random()*40
+    };
+  }
+
+  var running = true;
+  document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
+
+  function tick(){
+    if (running){
+      ctx.clearRect(0,0,W,H);
+      var isFoam = hero.classList.contains('foam-phase') && !hero.classList.contains('wash-phase');
+
+      if (isFoam && particles.filter(function(p){return p.type==='foam';}).length < 90){
+        for (var s=0;s<3;s++) particles.push(spawnFoam());
+      }
+
+      for (var i=particles.length-1;i>=0;i--){
+        var p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+
+        if (p.type==='dust'){
+          if (p.y < -10) { p.y = H+10; p.x = Math.random()*W; }
+          if (p.x < -10) p.x = W+10;
+          if (p.x > W+10) p.x = -10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(200,215,235,' + p.a + ')';
+          ctx.fill();
+        } else {
+          p.life++;
+          var fade = 1 - (p.life / p.maxLife);
+          if (fade <= 0){ particles.splice(i,1); continue; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(255,255,255,' + (p.a*fade) + ')';
+          ctx.fill();
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  if (!reduced && matchMedia('(pointer:fine)').matches){
+    [document.getElementById('wadBtnPrimary'), document.getElementById('wadBtnSecondary')].forEach(function(btn){
+      var raf;
+      btn.addEventListener('mousemove', function(e){
+        var r = btn.getBoundingClientRect();
+        var mx = e.clientX - (r.left + r.width/2);
+        var my = e.clientY - (r.top + r.height/2);
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function(){
+          btn.style.transform = 'translate(' + mx*0.22 + 'px,' + my*0.32 + 'px)';
+        });
+      });
+      btn.addEventListener('mouseleave', function(){
+        cancelAnimationFrame(raf);
+        btn.style.transform = 'translate(0,0)';
+      });
+    });
+  }
+
+  document.getElementById('wadBtnPrimary').addEventListener('click', function(){
+    window.location.href = 'https://www.wolfsautodetailing.com/contactus';
+  });
+  document.getElementById('wadBtnSecondary').addEventListener('click', function(){
+    window.location.href = 'https://www.wolfsautodetailing.com/cardetailinggallery';
+  });
+})();
+</script>
+
+<!-- ======================================================================
+     BELOW-HERO SECTIONS — appended only. Hero markup/style/script above
+     this comment are untouched.
+====================================================================== -->
+<style>
+body{ font-family:'Inter',sans-serif; }
+.wolf-sections{
+  --glass-bg: rgba(255,255,255,.045);
+  --glass-bg-strong: rgba(255,255,255,.08);
+  --glass-border: rgba(255,255,255,.12);
+  --surface-1: #0c121d;
+  --surface-2: #101a2a;
+  --surface-3: #16233a;
+  --line: rgba(255,255,255,.08);
+  background: var(--void);
+  color: var(--ink);
+  font-family:'Inter',sans-serif;
+  overflow-x: clip;
+  position: relative;
+}
+.wolf-sections *{ box-sizing: border-box; }
+.wolf-sections .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+.wolf-sections section{ position:relative; padding:120px 0; }
+.wolf-sections .eyebrow{
+  font-size:12px; letter-spacing:.32em; text-transform:uppercase;
+  color:var(--amber-bright); font-weight:600; margin-bottom:16px;
+}
+.wolf-sections h2{
+  font-family:'Bodoni Moda',serif; font-weight:700; color:var(--ink);
+  font-size:clamp(30px,4vw,46px); line-height:1.12; margin-bottom:18px;
+}
+.wolf-sections .lede{ color:var(--ink-dim); font-size:16px; line-height:1.75; max-width:560px; }
+.wolf-sections .center{ text-align:center; margin-left:auto; margin-right:auto; }
+
+.reveal{ opacity:0; }
+
+/* glow ambient backdrops reused across sections */
+.wolf-glow{
+  position:absolute; border-radius:50%; filter:blur(70px); pointer-events:none; z-index:0;
+  background:radial-gradient(circle, rgba(232,151,61,.16), transparent 70%);
+}
+
+/* ---------------- ABOUT ---------------- */
+.about-grid{
+  display:grid; grid-template-columns: .92fr 1fr; gap:64px; align-items:center; position:relative; z-index:1;
+}
+.about-visual{
+  position:relative; aspect-ratio:1/1.05; border-radius:20px;
+  background:linear-gradient(155deg, var(--surface-2), var(--surface-1));
+  border:1px solid var(--glass-border); overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.about-visual-photo{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  opacity:.4; z-index:0;
+  -webkit-mask-image:linear-gradient(155deg, rgba(0,0,0,.85), rgba(0,0,0,.25) 70%);
+  mask-image:linear-gradient(155deg, rgba(0,0,0,.85), rgba(0,0,0,.25) 70%);
+}
+.about-ring{
+  position:absolute; border-radius:50%; border:1px solid rgba(232,151,61,.35); z-index:1;
+}
+.about-ring.r1{ width:78%; height:78%; }
+.about-ring.r2{ width:58%; height:58%; border-color:rgba(232,151,61,.5); }
+.about-ring.r3{ width:38%; height:38%; border-color:rgba(255,196,119,.75); background:radial-gradient(circle, rgba(255,196,119,.18), transparent 70%); }
+.about-core{
+  position:relative; z-index:1; width:14%; aspect-ratio:1/1; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--amber-bright), var(--amber) 55%, #6b3f12 100%);
+  box-shadow:0 0 50px 10px rgba(232,151,61,.45);
+}
+.about-visual-label{
+  position:absolute; z-index:1; bottom:28px; left:28px; right:28px;
+  font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim);
+}
+.about-visual-label b{ display:block; font-family:'Bodoni Moda',serif; font-size:20px; color:var(--ink); letter-spacing:0; text-transform:none; margin-bottom:4px; font-weight:700;}
+
+.about-stats{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:40px;
+  background:var(--glass-border); border-radius:16px; overflow:hidden; border:1px solid var(--glass-border);
+}
+.about-stat{
+  background:var(--glass-bg); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  padding:22px 18px; text-align:center;
+}
+.about-stat .n{ font-family:'Bodoni Moda',serif; font-weight:700; font-size:clamp(24px,2.6vw,34px); color:var(--amber-bright); }
+.about-stat .l{ font-size:11px; letter-spacing:.08em; color:var(--ink-dim); margin-top:4px; text-transform:uppercase; }
+
+/* ---------------- SERVICES ---------------- */
+.services-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; position:relative; z-index:1; }
+.svc-card{
+  position:relative; padding:34px 28px; border-radius:18px; overflow:hidden;
+  background:var(--glass-bg); border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  transition:transform .45s cubic-bezier(.16,.8,.24,1), border-color .45s, box-shadow .45s;
+}
+.svc-card:hover{
+  transform:translateY(-10px); border-color:rgba(232,151,61,.4);
+  box-shadow:0 24px 48px -18px rgba(0,0,0,.55), 0 0 0 1px rgba(232,151,61,.12);
+}
+.svc-sweep{
+  position:absolute; top:0; left:-40%; width:34%; height:100%;
+  background:linear-gradient(100deg, transparent, rgba(255,255,255,.07), transparent);
+  transform:skewX(-16deg); transition:left .8s ease;
+  pointer-events:none;
+}
+.svc-card:hover .svc-sweep{ left:130%; }
+.svc-icon{
+  width:52px; height:52px; border-radius:14px; margin-bottom:22px;
+  background:linear-gradient(155deg, var(--surface-3), var(--surface-1));
+  border:1px solid var(--glass-border);
+  display:flex; align-items:center; justify-content:center; color:var(--amber-bright);
+  transition:transform .45s cubic-bezier(.16,.8,.24,1), box-shadow .45s;
+}
+.svc-card:hover .svc-icon{ transform:scale(1.1) rotate(-4deg); box-shadow:0 0 26px -4px rgba(232,151,61,.55); }
+.svc-icon svg{ width:24px; height:24px; }
+.svc-card h3{ font-family:'Bodoni Moda',serif; font-size:20px; font-weight:700; margin-bottom:10px; }
+.svc-card p{ font-size:14px; color:var(--ink-dim); line-height:1.7; margin-bottom:18px; }
+.svc-link{ font-size:13px; font-weight:600; color:var(--amber-bright); display:inline-flex; align-items:center; gap:6px; text-decoration:none; border-radius:4px; }
+.svc-link:focus-visible{ outline:2px solid var(--amber-bright); outline-offset:3px; }
+.svc-link svg{ width:14px; height:14px; transition:transform .3s; }
+.svc-card:hover .svc-link svg{ transform:translateX(4px); }
+
+/* ---------------- BEFORE/AFTER ---------------- */
+.ba-frame{
+  position:relative; max-width:820px; margin:0 auto; aspect-ratio:16/9; border-radius:20px; overflow:hidden;
+  border:1px solid var(--glass-border); box-shadow:0 30px 70px -30px rgba(0,0,0,.7); cursor:ew-resize;
+  user-select:none; touch-action:none;
+}
+.ba-layer{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+.ba-before{ background:radial-gradient(circle at 30% 30%, #2b2f36, #0c0e12 70%); }
+.ba-after{ background:radial-gradient(circle at 40% 30%, #4a5568, #14181f 70%); }
+.ba-badge{
+  position:absolute; top:18px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600;
+  padding:7px 14px; border-radius:999px; background:rgba(0,0,0,.45); border:1px solid var(--glass-border); backdrop-filter:blur(8px);
+}
+.ba-badge.before{ left:18px; color:var(--ink-dim); }
+.ba-badge.after{ right:18px; color:var(--amber-bright); }
+.ba-car{ width:70%; opacity:.9; }
+.ba-handle{
+  position:absolute; top:0; bottom:0; width:2px; background:var(--amber-bright);
+  box-shadow:0 0 14px rgba(232,151,61,.7); left:50%; transform:translateX(-50%);
+}
+.ba-grip{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:46px; height:46px; border-radius:50%;
+  background:rgba(20,24,32,.85); border:1px solid var(--glass-border); backdrop-filter:blur(10px);
+  display:flex; align-items:center; justify-content:center; gap:4px; color:var(--ink);
+}
+.ba-grip svg{ width:14px; height:14px; }
+.ba-hint{ text-align:center; font-size:13px; color:var(--ink-dim); margin-top:18px; }
+
+/* ---------------- GALLERY ---------------- */
+.gallery-masonry{ column-count:3; column-gap:18px; position:relative; z-index:1; }
+.g-tile{
+  break-inside:avoid; margin-bottom:18px; border-radius:16px; overflow:hidden; position:relative;
+  border:1px solid var(--glass-border); background:var(--surface-2);
+}
+.g-tile .g-fill{ width:100%; height:100%; display:block; object-fit:cover; transition:transform .7s cubic-bezier(.16,.8,.24,1); }
+.g-tile:hover .g-fill{ transform:scale(1.08); }
+.g-tile .g-sweep{
+  position:absolute; top:0; left:-60%; width:40%; height:100%;
+  background:linear-gradient(105deg, transparent, rgba(255,255,255,.16), transparent);
+  transform:skewX(-14deg); transition:left .9s ease;
+}
+.g-tile:hover .g-sweep{ left:140%; }
+.g-cap{
+  position:absolute; left:0; right:0; bottom:0; padding:18px 16px;
+  background:linear-gradient(to top, rgba(5,6,10,.9), transparent);
+  font-size:13px; font-weight:600; opacity:0; transform:translateY(8px);
+  transition:opacity .4s, transform .4s;
+}
+.g-tile:hover .g-cap{ opacity:1; transform:translateY(0); }
+.g-cap span{ display:block; font-size:11px; font-weight:500; color:var(--ink-dim); margin-top:2px; }
+
+/* ---------------- WHY CHOOSE US ---------------- */
+.why-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--glass-border); border:1px solid var(--glass-border); border-radius:18px; overflow:hidden; margin-bottom:56px; }
+.why-stat{ background:var(--surface-1); padding:32px 20px; text-align:center; }
+.why-stat .n{ font-family:'Bodoni Moda',serif; font-weight:700; font-size:clamp(26px,3vw,38px); color:var(--amber-bright); }
+.why-stat .l{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); margin-top:6px; }
+.why-list{ display:grid; grid-template-columns:repeat(5,1fr); gap:18px; }
+.why-item{
+  background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:14px;
+  padding:24px 16px; text-align:center; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+.why-item .ic{
+  width:44px; height:44px; margin:0 auto 14px; border-radius:50%;
+  background:linear-gradient(155deg, var(--surface-3), var(--surface-1)); border:1px solid rgba(232,151,61,.3);
+  display:flex; align-items:center; justify-content:center; color:var(--amber-bright);
+}
+.why-item .ic svg{ width:20px; height:20px; }
+.why-item p{ font-size:13px; font-weight:600; color:var(--ink); }
+
+/* ---------------- REVIEWS ---------------- */
+.rev-head{ display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:12px; flex-wrap:wrap; }
+.rev-badge{
+  display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px;
+  background:var(--glass-bg); border:1px solid var(--glass-border); font-size:13px; font-weight:600;
+}
+.rev-badge .g-dot{ width:18px; height:18px; border-radius:50%; background:linear-gradient(155deg,#4285f4,#34a853 35%,#fbbc05 68%,#ea4335); flex:none; }
+.rev-stars{ color:var(--amber-bright); letter-spacing:3px; font-size:16px; }
+.rev-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:52px; }
+.rev-card{
+  background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:18px; padding:28px;
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+}
+.rev-card .stars{ color:var(--amber-bright); font-size:14px; letter-spacing:2px; margin-bottom:14px; }
+.rev-card p{ font-size:14px; color:var(--ink-dim); line-height:1.75; margin-bottom:20px; font-style:italic; }
+.rev-who{ display:flex; align-items:center; gap:10px; }
+.rev-avatar{ width:34px; height:34px; border-radius:50%; background:linear-gradient(155deg, var(--amber-bright), var(--amber)); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#241203; }
+.rev-name{ font-size:13px; font-weight:600; }
+.rev-loc{ font-size:11px; color:var(--ink-dim); }
+
+/* ---------------- BOOKING CTA ---------------- */
+.cta-section{
+  position:relative; border-radius:28px; margin:0 32px; padding:90px 40px; text-align:center; overflow:hidden;
+  background:radial-gradient(120% 140% at 50% 0%, var(--steel-2) 0%, var(--void-2) 60%);
+  border:1px solid var(--glass-border);
+}
+.cta-section .wolf-glow{ top:-80px; left:50%; transform:translateX(-50%); width:520px; height:280px; }
+.cta-section h2{ font-size:clamp(32px,4.6vw,54px); margin-bottom:16px; position:relative; z-index:1; }
+.cta-section p{ color:var(--ink-dim); font-size:16px; max-width:520px; margin:0 auto 40px; position:relative; z-index:1; }
+.cta-btns{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; position:relative; z-index:1; }
+.wolf-btn{
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-family:'Inter',sans-serif; font-weight:600; font-size:14px; padding:16px 32px; border-radius:999px;
+  cursor:pointer; border:none; will-change:transform;
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease;
+}
+.wolf-btn-primary{
+  background:linear-gradient(135deg, var(--amber-bright), var(--amber)); color:#241203;
+  box-shadow:0 8px 24px -6px rgba(232,151,61,.55), 0 0 0 1px rgba(255,196,119,.3) inset;
+}
+.wolf-btn-glass{
+  background:rgba(255,255,255,.06); color:var(--ink); border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(14px) saturate(160%); -webkit-backdrop-filter:blur(14px) saturate(160%);
+}
+.wolf-btn:focus-visible{ outline:2px solid var(--amber-bright); outline-offset:3px; }
+
+/* ---------------- FOOTER ---------------- */
+.wolf-footer{ background:var(--void-2); border-top:1px solid var(--line); padding:76px 0 28px; position:relative; z-index:1; }
+.footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1.1fr; gap:44px; margin-bottom:56px; }
+.footer-brand{ font-family:'Bodoni Moda',serif; font-weight:700; font-size:20px; margin-bottom:10px; }
+.footer-brand span{ display:block; font-family:'Inter',sans-serif; font-weight:500; font-size:11px; letter-spacing:.2em; color:var(--ink-dim); margin-top:4px; text-transform:uppercase; }
+.footer-desc{ font-size:13px; color:var(--ink-dim); line-height:1.75; margin:16px 0 22px; max-width:280px; }
+.footer-social{ display:flex; gap:10px; }
+.footer-social a{
+  width:44px; height:44px; border-radius:50%; border:1px solid var(--glass-border); background:var(--glass-bg);
+  display:flex; align-items:center; justify-content:center; color:var(--ink-dim);
+  transition:color .3s, border-color .3s, transform .3s;
+}
+.footer-social a:hover{ color:var(--amber-bright); border-color:rgba(232,151,61,.4); transform:translateY(-3px); }
+.footer-social svg{ width:18px; height:18px; }
+.footer-col h4{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); margin-bottom:18px; font-weight:600; }
+.footer-col a, .footer-col .fline{ display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink-dim); margin-bottom:12px; }
+.footer-col a:hover{ color:var(--amber-bright); }
+.footer-col svg{ width:14px; height:14px; flex:none; color:var(--amber-dim); }
+.footer-bottom{ border-top:1px solid var(--line); padding-top:24px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--ink-dim); }
+
+@media (max-width:900px){
+  .about-grid{ grid-template-columns:1fr; }
+  .services-grid{ grid-template-columns:repeat(2,1fr); }
+  .why-list{ grid-template-columns:repeat(2,1fr); }
+  .why-grid{ grid-template-columns:repeat(2,1fr); }
+  .rev-grid{ grid-template-columns:1fr; }
+  .gallery-masonry{ column-count:2; }
+  .footer-grid{ grid-template-columns:1fr 1fr; }
+  .cta-section{ margin:0 18px; padding:64px 24px; }
+}
+@media (max-width:560px){
+  .wolf-sections section{ padding:80px 0; }
+  .wolf-sections .wrap{ padding:0 20px; }
+  .services-grid{ grid-template-columns:1fr; }
+  .why-list{ grid-template-columns:1fr 1fr; }
+  .why-grid{ grid-template-columns:1fr 1fr; }
+  .gallery-masonry{ column-count:1; }
+  .footer-grid{ grid-template-columns:1fr; }
+  .about-stats{ grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce){
+  .wolf-sections *{ transition:none !important; animation:none !important; }
+}
+
+/* ---------------- SPOTLIGHT (mouse light reveal) ---------------- */
+.spot{ position:relative; }
+.spot::before{
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%), rgba(255,196,119,.16), transparent 62%);
+  opacity:0; transition:opacity .45s ease; z-index:0;
+}
+.spot:hover::before{ opacity:1; }
+
+/* ---------------- PROCESS ---------------- */
+.process-track{ position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:28px; }
+.process-line{ position:absolute; top:26px; left:6%; right:6%; height:2px; background:var(--glass-border); z-index:0; }
+.process-line-fill{ position:absolute; inset:0; width:0%; background:linear-gradient(90deg, var(--amber), var(--amber-bright)); box-shadow:0 0 12px rgba(232,151,61,.6); transition:width 1.6s cubic-bezier(.16,.8,.24,1); }
+.process-step{ position:relative; z-index:1; text-align:center; }
+.process-node{
+  width:54px; height:54px; margin:0 auto 22px; border-radius:50%;
+  background:linear-gradient(155deg, var(--surface-3), var(--surface-1)); border:1px solid rgba(232,151,61,.4);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 6px var(--void), 0 0 24px -4px rgba(232,151,61,.5);
+}
+.process-node span{ font-family:'Bodoni Moda',serif; font-weight:700; font-size:18px; color:var(--amber-bright); }
+.process-step h3{ font-family:'Bodoni Moda',serif; font-size:17px; font-weight:700; margin-bottom:8px; }
+.process-step p{ font-size:13px; color:var(--ink-dim); line-height:1.65; max-width:220px; margin:0 auto; }
+
+@media (max-width:900px){
+  .process-track{ grid-template-columns:1fr; gap:38px; }
+  .process-line{ display:none; }
+  .process-step{ display:flex; align-items:flex-start; gap:18px; text-align:left; }
+  .process-node{ margin:0; flex:none; }
+  .process-step p{ max-width:none; }
+}
+
+/* (bounce easing now defined directly on the base .wolf-btn rule above) */
+
+@media (prefers-reduced-motion:reduce){
+  .process-line-fill{ transition:none; }
+}
+</style>
+
+<noscript><style>.reveal{ opacity:1 !important; }</style></noscript>
+
+<main class="wolf-sections">
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about">
+    <div class="wolf-glow" style="width:460px;height:300px;top:40px;left:-160px;"></div>
+    <div class="wrap about-grid">
+      <div class="about-visual reveal" data-reveal="left">
+        <img class="about-visual-photo" src="images/about-panel-eqs-concrete.webp" alt="Luxury sedan exterior finish representing the level of care applied to every detail" loading="lazy" decoding="async" width="679" height="452">
+        <div class="about-ring r1"></div>
+        <div class="about-ring r2"></div>
+        <div class="about-ring r3"></div>
+        <div class="about-core"></div>
+        <div class="about-visual-label">
+          <b>Layer by layer.</b>
+          Every detail is protection — paint correction, ceramic coating, and care applied with precision.
+        </div>
+      </div>
+      <div class="reveal" data-reveal="right">
+        <p class="eyebrow">About Wolf's</p>
+        <h2>Detailing is our craft, not a side job.</h2>
+        <p class="lede">
+          Wolf's Auto Detailing was built on one idea: a vehicle deserves the same care as any piece worth restoring.
+          We bring a fully equipped mobile studio to your driveway or office across the Phoenix Valley — ceramic coatings,
+          paint correction, and interior restoration performed with the patience of a craftsman, not the rush of a car wash.
+          Every job is inspected in daylight before we call it finished.
+        </p>
+        <div class="about-stats">
+          <div class="about-stat"><div class="n" data-count="500" data-suffix="+">0</div><div class="l">Cars Detailed</div></div>
+          <div class="about-stat"><div class="n" data-count="7" data-suffix="+">0</div><div class="l">Years Experience</div></div>
+          <div class="about-stat"><div class="n" data-count="5" data-decimals="1">0</div><div class="l">Average Rating</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SERVICES ================= -->
+  <section id="services">
+    <div class="wrap">
+      <div class="center reveal" style="max-width:640px;">
+        <p class="eyebrow">Premium Services</p>
+        <h2>Care for every layer of your vehicle</h2>
+        <p class="lede center">From microscopic paint correction to full ceramic protection — each service is performed to a finish that holds up under daylight inspection.</p>
+      </div>
+
+      <div class="services-grid" style="margin-top:60px;">
+
+        <div class="svc-card reveal spot">
+          <div class="svc-sweep"></div>
+          <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3>Ceramic Coating</h3>
+          <p>A multi-year layer of protection that beads water, resists UV fade, and keeps your paint looking wet-glossed for years.</p>
+          <a class="svc-link" href="#cta-booking">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+
+        <div class="svc-card reveal spot">
+          <div class="svc-sweep"></div>
+          <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4"/></svg></div>
+          <h3>Paint Correction</h3>
+          <p>Swirl marks, scratches, and oxidation removed by hand-polishing stages until the surface reflects true.</p>
+          <a class="svc-link" href="#cta-booking">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+
+        <div class="svc-card reveal spot">
+          <div class="svc-sweep"></div>
+          <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 17V9a2 2 0 012-2h12a2 2 0 012 2v8"/><path d="M4 17h16v2H4z"/><path d="M8 12h.01M16 12h.01"/></svg></div>
+          <h3>Interior Detailing</h3>
+          <p>Deep extraction cleaning, leather conditioning, and steam sanitation for a cabin that feels brand new.</p>
+          <a class="svc-link" href="#cta-booking">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+
+        <div class="svc-card reveal spot">
+          <div class="svc-sweep"></div>
+          <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 16l1.5-5A2 2 0 016.4 9.5h11.2a2 2 0 011.9 1.5L21 16"/><path d="M3 16h18v3a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H6v1a1 1 0 01-1 1H4a1 1 0 01-1-1v-3z"/><circle cx="7.5" cy="16" r="1.2"/><circle cx="16.5" cy="16" r="1.2"/></svg></div>
+          <h3>Exterior Detailing</h3>
+          <p>Foam wash, clay bar decontamination, and sealant — the complete reset for a showroom finish.</p>
+          <a class="svc-link" href="#cta-booking">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+
+        <div class="svc-card reveal spot">
+          <div class="svc-sweep"></div>
+          <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></div>
+          <h3>Engine Bay Cleaning</h3>
+          <p>Degreased, dressed, and detailed safely — restoring an engine bay that looks as cared-for as the cabin.</p>
+          <a class="svc-link" href="#cta-booking">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+
+        <div class="svc-card reveal spot">
+          <div class="svc-sweep"></div>
+          <div class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l1.5-4.5A2 2 0 016.4 7h7.2a2 2 0 011.9 1.5L17 13"/><path d="M3 13h14v4H3z"/><path d="M17 10h2.5L21 13v4h-4"/><circle cx="7" cy="17" r="1.4"/><circle cx="17" cy="17" r="1.4"/></svg></div>
+          <h3>Mobile Detailing</h3>
+          <p>Our fully equipped studio comes to you — home, office, or job site — anywhere in the Phoenix Valley.</p>
+          <a class="svc-link" href="#cta-booking">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BEFORE / AFTER ================= -->
+  <section id="before-after">
+    <div class="wrap">
+      <div class="center reveal" style="max-width:600px;">
+        <p class="eyebrow">The Transformation</p>
+        <h2>Drag to see the difference</h2>
+      </div>
+      <div class="ba-frame reveal" id="baFrame" tabindex="0" role="slider" aria-label="Before and after comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="margin-top:52px;">
+        <div class="ba-layer ba-before">
+          <svg class="ba-car" viewBox="0 0 600 220" fill="none" stroke="#5b6472" stroke-width="2">
+            <path d="M18,150 C18,150 35,112 78,102 C112,94 128,72 168,55 C216,35 268,24 330,26 C392,28 438,44 476,64 C500,76 512,90 534,98 C560,105 582,112 588,128 C591,138 583,148 568,149 L30,149 C22,149 18,150 18,150 Z" fill="#1a1e26"/>
+            <circle cx="140" cy="150" r="27" fill="#0c0e12"/><circle cx="478" cy="150" r="27" fill="#0c0e12"/>
+          </svg>
+          <div class="ba-badge before">Before</div>
+        </div>
+        <div class="ba-layer ba-after" id="baAfter" style="clip-path:inset(0 0 0 50%);">
+          <svg class="ba-car" viewBox="0 0 600 220" fill="none">
+            <defs><linearGradient id="baGloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5c6b82"/><stop offset="45%" stop-color="#171b23"/><stop offset="58%" stop-color="#e9edf3"/><stop offset="70%" stop-color="#171b23"/><stop offset="100%" stop-color="#05060a"/></linearGradient></defs>
+            <path d="M18,150 C18,150 35,112 78,102 C112,94 128,72 168,55 C216,35 268,24 330,26 C392,28 438,44 476,64 C500,76 512,90 534,98 C560,105 582,112 588,128 C591,138 583,148 568,149 L30,149 C22,149 18,150 18,150 Z" fill="url(#baGloss)"/>
+            <circle cx="140" cy="150" r="27" fill="#05060a"/><circle cx="478" cy="150" r="27" fill="#05060a"/>
+          </svg>
+          <div class="ba-badge after">After</div>
+        </div>
+        <div class="ba-handle" id="baHandle">
+          <div class="ba-grip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>
+          </div>
+        </div>
+      </div>
+      <p class="ba-hint">Drag the handle — or tap anywhere on the frame</p>
+    </div>
+  </section>
+
+  <!-- ================= WHY CHOOSE US ================= -->
+  <section id="why-us">
+    <div class="wrap">
+      <div class="center reveal" style="max-width:600px;">
+        <p class="eyebrow">Why Choose Us</p>
+        <h2>Trusted across the Valley</h2>
+      </div>
+
+      <div class="why-grid reveal" style="margin-top:52px;">
+        <div class="why-stat"><div class="n" data-count="500" data-suffix="+">0</div><div class="l">Vehicles Detailed</div></div>
+        <div class="why-stat"><div class="n" data-count="150" data-suffix="+">0</div><div class="l">5-Star Reviews</div></div>
+        <div class="why-stat"><div class="n" data-count="7" data-suffix="+">0</div><div class="l">Years Experience</div></div>
+        <div class="why-stat"><div class="n" data-count="100" data-suffix="%">0</div><div class="l">Satisfaction</div></div>
+      </div>
+
+      <div class="why-list reveal">
+        <div class="why-item spot">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <p>Certified Professionals</p>
+        </div>
+        <div class="why-item spot">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/></svg></div>
+          <p>Fully Insured</p>
+        </div>
+        <div class="why-item spot">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <p>Premium Products</p>
+        </div>
+        <div class="why-item spot">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13l1.5-4.5A2 2 0 016.4 7h11.2a2 2 0 011.9 1.5L21 13"/><path d="M3 13h18v4H3z"/><circle cx="7.5" cy="17" r="1.4"/><circle cx="16.5" cy="17" r="1.4"/></svg></div>
+          <p>Mobile Service</p>
+        </div>
+        <div class="why-item spot">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 17.3l-5.4 3 1.4-6-4.6-4 6-.5L12 4l2.6 5.8 6 .5-4.6 4 1.4 6z"/></svg></div>
+          <p>100% Satisfaction</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GALLERY ================= -->
+  <section id="gallery">
+    <div class="wrap">
+      <div class="center reveal" style="max-width:600px;">
+        <p class="eyebrow">Gallery</p>
+        <h2>The finish we chase on every car</h2>
+      </div>
+      <div class="gallery-masonry reveal" style="margin-top:56px;">
+        <div class="g-tile" style="height:320px;"><img class="g-fill" src="images/gallery-01-bentley-drive.webp" alt="Deep gloss paint finish on a luxury sedan in motion" loading="lazy" decoding="async" width="1000" height="665"><div class="g-sweep"></div><div class="g-cap">Deep Gloss Finish<span>Paint Correction Style</span></div></div>
+        <div class="g-tile" style="height:220px;"><img class="g-fill" src="images/gallery-02-amg-gt.webp" alt="Glossy black convertible sports car exterior finish" loading="lazy" decoding="async" width="1000" height="666"><div class="g-sweep"></div><div class="g-cap">Wet-Gloss Exterior<span>Ceramic Coating Look</span></div></div>
+        <div class="g-tile" style="height:260px;"><img class="g-fill" src="images/gallery-03-mansory-sl.webp" alt="Studio-lit convertible showing a custom detailed finish" loading="lazy" decoding="async" width="516" height="387"><div class="g-sweep"></div><div class="g-cap">Studio-Grade Shine<span>Custom Detail Finish</span></div></div>
+        <div class="g-tile" style="height:300px;"><img class="g-fill" src="images/gallery-04-maybach-front.webp" alt="Luxury sedan front end with a showroom-level paint finish" loading="lazy" decoding="async" width="739" height="415"><div class="g-sweep"></div><div class="g-cap">Showroom-Level Finish<span>Luxury Sedan Care</span></div></div>
+        <div class="g-tile" style="height:240px;"><img class="g-fill" src="images/gallery-05-eqs-dusk.webp" alt="Dark sedan exterior detail finish photographed at dusk" loading="lazy" decoding="async" width="739" height="415"><div class="g-sweep"></div><div class="g-cap">Evening Showcase<span>Full Exterior Detail</span></div></div>
+        <div class="g-tile" style="height:280px;"><img class="g-fill" src="images/gallery-06-amg-gritty.webp" alt="Sedan side profile showing flawless paint correction work" loading="lazy" decoding="async" width="678" height="452"><div class="g-sweep"></div><div class="g-cap">Every Angle, Flawless<span>Paint Correction Style</span></div></div>
+        <div class="g-tile" style="height:230px;"><img class="g-fill" src="images/gallery-07-maybach-mountain.webp" alt="Luxury sedan side profile with a concours-level exterior shine" loading="lazy" decoding="async" width="739" height="415"><div class="g-sweep"></div><div class="g-cap">Concours-Level Shine<span>Premium Exterior Care</span></div></div>
+        <div class="g-tile" style="height:290px;"><img class="g-fill" src="images/gallery-08-eqs-night.webp" alt="Sedan front end at night showing a ceramic coating reflection" loading="lazy" decoding="async" width="825" height="619"><div class="g-sweep"></div><div class="g-cap">Ceramic Coating Reflection<span>Studio-Grade Gloss</span></div></div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--ink-dim);margin-top:24px;">Imagery shown is representative of the finish and quality we deliver — swap in your own completed job photos anytime.</p>
+    </div>
+  </section>
+
+  <!-- ================= GOOGLE REVIEWS ================= -->
+  <section id="reviews">
+    <div class="wrap">
+      <div class="center reveal" style="max-width:600px;">
+        <p class="eyebrow">Client Reviews</p>
+        <h2>What Phoenix drivers say</h2>
+        <div class="rev-head" style="margin-top:20px;">
+          <span class="rev-badge"><span class="g-dot"></span> Google Reviews</span>
+          <span class="rev-stars">★★★★★</span>
+          <span style="font-weight:700;"><span class="n" data-count="4" data-decimals="1">0</span>/5 · <span class="n" data-count="150" data-suffix="+">0</span> reviews</span>
+        </div>
+      </div>
+
+      <div class="rev-grid">
+        <div class="rev-card reveal spot">
+          <div class="stars">★★★★★</div>
+          <p>"Booked a mobile ceramic coating and they came right to my office. The finish looks better than the day I bought the car."</p>
+          <div class="rev-who"><div class="rev-avatar">JM</div><div><div class="rev-name">Jordan M.</div><div class="rev-loc">Scottsdale, AZ</div></div></div>
+        </div>
+        <div class="rev-card reveal spot">
+          <div class="stars">★★★★★</div>
+          <p>"Paint correction removed swirls I thought were permanent. Genuinely didn't recognize my own hood in the sunlight afterward."</p>
+          <div class="rev-who"><div class="rev-avatar">AL</div><div><div class="rev-name">Alicia L.</div><div class="rev-loc">Tempe, AZ</div></div></div>
+        </div>
+        <div class="rev-card reveal spot">
+          <div class="stars">★★★★★</div>
+          <p>"Professional, on time, and the interior smells brand new. Already booked my second vehicle for next month."</p>
+          <div class="rev-who"><div class="rev-avatar">DK</div><div><div class="rev-name">David K.</div><div class="rev-loc">Chandler, AZ</div></div></div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--ink-dim);margin-top:28px;">Sample review content shown — connect a live Google Reviews feed to display verified reviews.</p>
+    </div>
+  </section>
+
+  <!-- ================= PROCESS ================= -->
+  <section id="process">
+    <div class="wrap">
+      <div class="center reveal" style="max-width:600px;">
+        <p class="eyebrow">The Process</p>
+        <h2>From booking to brand new</h2>
+      </div>
+
+      <div class="process-track reveal" style="margin-top:64px;">
+        <div class="process-line" aria-hidden="true"><div class="process-line-fill" id="processFill"></div></div>
+
+        <div class="process-step">
+          <div class="process-node"><span>1</span></div>
+          <h3>Book Online</h3>
+          <p>Pick your service and a time that works — takes under two minutes.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-node"><span>2</span></div>
+          <h3>We Arrive</h3>
+          <p>Our fully equipped mobile studio comes to your home, office, or job site.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-node"><span>3</span></div>
+          <h3>Professional Detailing</h3>
+          <p>Every stage — wash, correction, coating — inspected in daylight before we finish.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-node"><span>4</span></div>
+          <h3>Drive Away Like New</h3>
+          <p>Step back into a vehicle that looks, feels, and smells brand new.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOOKING CTA ================= -->
+  <section id="cta-booking">
+    <div class="wrap">
+      <div class="cta-section reveal">
+        <div class="wolf-glow"></div>
+        <h2>Your Car Deserves<br/>Professional Care.</h2>
+        <p>Mobile ceramic coating, paint correction, and full detailing — brought to your driveway across the Phoenix Valley.</p>
+        <div class="cta-btns">
+          <button class="wolf-btn wolf-btn-primary" id="ctaBookBtn">Book Your Detail</button>
+          <button class="wolf-btn wolf-btn-glass" id="ctaQuoteBtn">Get Free Quote</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="wolf-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">WOLF'S<span>Auto Detailing</span></div>
+          <p class="footer-desc">Premium mobile car detailing serving the greater Phoenix, Arizona area. Ceramic coating, paint correction, and full interior and exterior care.</p>
+          <div class="footer-social">
+            <a href="https://www.instagram.com/wolfsautodetailing/" target="_blank" rel="noopener noreferrer" aria-label="Instagram — opens in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></a>
+            <a href="https://www.facebook.com/wolfsautodetailingfb/" target="_blank" rel="noopener noreferrer" aria-label="Facebook — opens in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 9h3V5h-3a4 4 0 00-4 4v2H7v4h3v6h4v-6h3l1-4h-4V9a1 1 0 011-1z"/></svg></a>
+            <a href="https://www.google.com/maps/search/?api=1&query=Wolf%27s+Auto+Detailing+Phoenix+AZ" target="_blank" rel="noopener noreferrer" aria-label="Find us on Google Maps — opens in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="11" r="2.4"/></svg></a>
+            <a href="https://www.wolfsautodetailing.com/" target="_blank" rel="noopener noreferrer" aria-label="Wolf's Auto Detailing website — opens in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="#about">About Us</a>
+          <a href="#services">Services</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#reviews">Reviews</a>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <a href="#services">Ceramic Coating</a>
+          <a href="#services">Paint Correction</a>
+          <a href="#services">Interior Detailing</a>
+          <a href="#services">Mobile Detailing</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <a class="fline" href="tel:+16025639117"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.4-1.2a2 2 0 012.1-.5c.9.3 1.8.5 2.7.6a2 2 0 011.7 2z"/></svg> (602) 563-9117</a>
+          <a class="fline" href="mailto:Wolfsautodetailing@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/></svg> Wolfsautodetailing@gmail.com</a>
+          <a class="fline" href="https://www.google.com/maps/search/?api=1&query=Wolf%27s+Auto+Detailing+Phoenix+AZ" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="11" r="2.4"/></svg> Serving Phoenix, AZ &amp; Valley</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Wolf's Auto Detailing. All rights reserved.</span>
+        <span>Phoenix, Arizona · Mobile Service</span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (typeof gsap === 'undefined'){
+    // GSAP failed to load (CDN blocked, offline, ad-blocker) — never leave content invisible.
+    document.querySelectorAll('.reveal').forEach(function(el){ el.style.opacity = 1; });
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  if (reduced){
+    gsap.set('.reveal', { opacity:1 });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){
+      var dir = el.getAttribute('data-reveal');
+      var fromX = dir === 'left' ? -40 : dir === 'right' ? 40 : 0;
+      gsap.fromTo(el,
+        { opacity:0, y: dir ? 0 : 28, x: fromX, filter:'blur(6px)' },
+        {
+          opacity:1, y:0, x:0, filter:'blur(0px)',
+          duration:1, ease:'power3.out',
+          scrollTrigger:{ trigger:el, start:'top 85%' }
+        }
+      );
+    });
+
+    gsap.utils.toArray('.services-grid, .why-list, .rev-grid, .process-track').forEach(function(grid){
+      gsap.fromTo(grid.children,
+        { opacity:0, y:26, scale:.96 },
+        {
+          opacity:1, y:0, scale:1, duration:.7, stagger:.14, ease:'power2.out',
+          scrollTrigger:{ trigger:grid, start:'top 85%' }
+        }
+      );
+    });
+
+    var processFill = document.getElementById('processFill');
+    if (processFill){
+      ScrollTrigger.create({
+        trigger:'#process', start:'top 70%', once:true,
+        onEnter: function(){ processFill.style.width = '100%'; }
+      });
+    }
+  }
+
+  if (matchMedia('(pointer:fine)').matches){
+    document.querySelectorAll('.spot').forEach(function(card){
+      card.addEventListener('mousemove', function(e){
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    var decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+    var suffix = el.getAttribute('data-suffix') || '';
+    var obj = { val: 0 };
+    ScrollTrigger.create({
+      trigger: el, start:'top 90%', once:true,
+      onEnter: function(){
+        gsap.to(obj, {
+          val: target, duration: 1.8, ease:'power1.out',
+          onUpdate: function(){ el.textContent = obj.val.toFixed(decimals) + suffix; }
+        });
+      }
+    });
+  });
+
+  var frame = document.getElementById('baFrame');
+  var after = document.getElementById('baAfter');
+  var handle = document.getElementById('baHandle');
+  var dragging = false;
+
+  function setPos(pct){
+    pct = Math.max(0, Math.min(100, pct));
+    after.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
+    handle.style.left = pct + '%';
+    frame.setAttribute('aria-valuenow', Math.round(pct));
+  }
+  function posFromEvent(e){
+    var rect = frame.getBoundingClientRect();
+    var x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    return (x / rect.width) * 100;
+  }
+  frame.addEventListener('pointerdown', function(e){ dragging = true; setPos(posFromEvent(e)); });
+  window.addEventListener('pointermove', function(e){ if (dragging) setPos(posFromEvent(e)); });
+  window.addEventListener('pointerup', function(){ dragging = false; });
+  frame.addEventListener('keydown', function(e){
+    var current = parseFloat(frame.getAttribute('aria-valuenow')) || 50;
+    if (e.key === 'ArrowLeft'){ setPos(current - 5); }
+    if (e.key === 'ArrowRight'){ setPos(current + 5); }
+  });
+  setPos(50);
+
+  if (!reduced && matchMedia('(pointer:fine)').matches){
+    document.querySelectorAll('.wolf-btn').forEach(function(btn){
+      var raf;
+      btn.addEventListener('mousemove', function(e){
+        var r = btn.getBoundingClientRect();
+        var mx = e.clientX - (r.left + r.width/2);
+        var my = e.clientY - (r.top + r.height/2);
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function(){
+          btn.style.transform = 'translate(' + mx*0.2 + 'px,' + my*0.3 + 'px)';
+        });
+      });
+      btn.addEventListener('mouseleave', function(){
+        cancelAnimationFrame(raf);
+        btn.style.transform = 'translate(0,0)';
+      });
+    });
+  }
+
+  var bookBtn = document.getElementById('ctaBookBtn');
+  var quoteBtn = document.getElementById('ctaQuoteBtn');
+  if (bookBtn) bookBtn.addEventListener('click', function(){ window.location.href = 'https://www.wolfsautodetailing.com/contactus'; });
+  if (quoteBtn) quoteBtn.addEventListener('click', function(){ window.location.href = 'https://www.wolfsautodetailing.com/contactus'; });
+})();
+</script>
+
+</body>
+</html>
